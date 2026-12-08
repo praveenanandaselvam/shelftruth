@@ -1,0 +1,4 @@
+kaggle
+pandas
+pyarrow
+six
