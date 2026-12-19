@@ -2,3 +2,5 @@ kaggle
 pandas
 pyarrow
 six
+pyspark==4.2.1
+pyspark==4.2.1
