@@ -16,6 +16,7 @@ Re-running a day overwrites only that day's output, so runs are idempotent.
 """
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
@@ -159,6 +160,11 @@ def main() -> None:
     print(f"Ingesting {'arrival day ' + day if day else 'every arrival day'}\n")
 
     for feed in FEEDS:
+        if day and not Path(f"{LANDING}/{feed}/dt={day}").exists():
+            # A late or missing file: skip this feed today. Airflow raises the alert, and the
+            # file is processed on the day it does arrive (dbt's 3-day lookback catches it up).
+            print(f"{feed:<16} no file arrived on {day}: skipped")
+            continue
         raw = read_raw(spark, feed, day).cache()
         clean, rejected, unknown = validate(feed, raw)
         marked = deduplicate(feed, clean).cache()
@@ -192,12 +198,13 @@ def main() -> None:
         raw.unpersist()
         marked.unpersist()
 
-    audit = audits[0]
-    for a in audits[1:]:
-        audit = audit.unionByName(a)
-    write(audit.select("feed", "arrival_date", "files", "rows_in", "rows_quarantined",
-                       "duplicates_removed", "rows_out", "unknown_columns", "run_at", "dt"),
-          "audit", "load_audit")
+    if audits:
+        audit = audits[0]
+        for a in audits[1:]:
+            audit = audit.unionByName(a)
+        write(audit.select("feed", "arrival_date", "files", "rows_in", "rows_quarantined",
+                           "duplicates_removed", "rows_out", "unknown_columns", "run_at", "dt"),
+              "audit", "load_audit")
     spark.stop()
     print("\nDone. Output in data/clean, data/quarantine and data/audit")
 
