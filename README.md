@@ -50,6 +50,10 @@ flowchart LR
 | Orchestration | Airflow 3.4 | One run per arrival day: wait for files, ingest, load, build, store test results |
 | Reporting | Data Studio | A store page (what to count first) and a pipeline page (feeds, tests, detection) |
 
+**dbt lineage:** sources on the left, staging and the star schema in the middle, detection and reports on the right. The answer key feeds only the two evaluation reports.
+
+![dbt lineage graph](docs/lineage.png)
+
 ## How detection works
 
 `mart_inventory_trust` scores every store, item and day with three signals:
