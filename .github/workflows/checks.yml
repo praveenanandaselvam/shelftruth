@@ -1,0 +1,32 @@
+# Runs on every push and pull request. A red X on GitHub means something below failed.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install tools (pinned, same versions as the Codespace)
+        run: pip install "sqlfluff==4.6.1" "dbt-core==1.12.8" "dbt-bigquery==1.12.5"
+
+      - name: Python and shell syntax
+        run: |
+          python -m py_compile spark/*.py scripts/*.py airflow/dags/*.py
+          for f in scripts/*.sh; do bash -n "$f"; done
+
+      - name: dbt parse (models, YAML and Jinja are valid; needs no database)
+        working-directory: dbt
+        run: dbt parse
+
+      - name: SQL lint (BigQuery dialect)
+        run: sqlfluff lint dbt/models dbt/tests
