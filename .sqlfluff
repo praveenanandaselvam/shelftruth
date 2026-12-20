@@ -1,0 +1,16 @@
+# SQL lint settings, used by GitHub Actions (see .github/workflows/checks.yml).
+# The "core" rule set catches syntax errors and inconsistent style in the BigQuery dialect.
+# Rules switched off below are layout preferences this project deliberately does not follow.
+[sqlfluff]
+dialect = bigquery
+templater = jinja
+rules = core
+max_line_length = 130
+# LT02: indentation of window clauses and CASE expressions is kept compact on purpose
+# AL03: unaliased expressions appear only in UNION ALL branches; the first branch names them
+# CP02: the M5 calendar's SNAP columns keep their source capitals (snap_CA, snap_TX, snap_WI)
+# LT08, LT11: blank lines around CTEs and UNION ALL are a layout choice
+exclude_rules = LT02, AL03, CP02, LT08, LT11
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
