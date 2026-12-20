@@ -1,0 +1,23 @@
+version: 2
+
+# Tables that dbt reads but does not build: the Spark job + load_staging.sh create them.
+sources:
+  - name: landing
+    description: Validated, de-duplicated feeds loaded by scripts/load_staging.sh (one load per run).
+    schema: stg_shelftruth
+    tables:
+      - name: pos_sales
+        description: Store till sales, one row per store, item and business day.
+      - name: receipts
+        description: Deliveries received at the back door, one row per receipt.
+      - name: onhand_snapshot
+        description: End-of-day on-hand quantity the system believes each store has.
+      - name: opd_picks
+        description: Online pickup and delivery pick attempts, one row per pick.
+
+  - name: ops
+    description: Pipeline bookkeeping written by the Spark job.
+    schema: ops
+    tables:
+      - name: load_audit
+        description: One row per feed per arrival day with rows in, quarantined, duplicates and out.

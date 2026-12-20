@@ -4,3 +4,5 @@ pyarrow
 six
 pyspark==4.2.1
 pyspark==4.2.1
+dbt-core==1.12.8
+dbt-bigquery==1.12.5

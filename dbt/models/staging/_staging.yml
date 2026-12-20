@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: stg_pos_sales
+    description: Till sales per store, item and business day, de-duplicated across arrivals.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [business_date, store_id, item_id]
+    columns:
+      - name: business_date
+        description: The day the sales happened.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('m5_calendar')
+                field: date
+      - name: store_id
+        data_tests: [not_null]
+      - name: item_id
+        data_tests: [not_null]
+      - name: units_sold
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: sales_amount
+        description: units_sold x unit_price.
+      - name: arrival_date
+        description: The day the file landed (the dt= folder). Can be later than business_date.
+
+  - name: stg_receipts
+    description: Deliveries received, one row per receipt.
+    columns:
+      - name: receipt_id
+        data_tests: [unique, not_null]
+      - name: business_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('m5_calendar')
+                field: date
+      - name: qty_received
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+
+  - name: stg_onhand_snapshot
+    description: End-of-day system on-hand per store, item and business day.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [business_date, store_id, item_id]
+    columns:
+      - name: business_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('m5_calendar')
+                field: date
+      - name: system_on_hand
+        description: What the inventory system believes is in the store (can be wrong; that is the point).
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_opd_picks
+    description: Online pick attempts, one row per pick, both schema versions (qty and quantity) mapped to one column.
+    columns:
+      - name: pick_id
+        data_tests: [unique, not_null]
+      - name: business_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('m5_calendar')
+                field: date
+      - name: pick_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PICKED', 'NIL_PICK', 'SUBSTITUTED']
+      - name: is_nil_pick
+        description: True when the picker found the shelf empty.
+      - name: schema_version
+        description: v1 = file used "qty", v2 = file used "quantity" (from 2016-04-08).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['v1', 'v2']

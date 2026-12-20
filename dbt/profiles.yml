@@ -1,0 +1,15 @@
+# How dbt connects to BigQuery. There are no secrets in this file:
+# method "oauth" uses your own gcloud sign-in (application-default login).
+shelftruth:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: shelftruth
+      dataset: core                       # default dataset; folders can override it
+      location: us-central1
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 10000000000   # a query over ~10 GB fails instead of costing money

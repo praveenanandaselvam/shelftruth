@@ -1,0 +1,32 @@
+version: 2
+
+seeds:
+  - name: m5_calendar
+    description: >
+      Walmart's M5 calendar for the 90 days in this project (2016-02-23 to 2016-05-22):
+      Walmart week, events and SNAP benefit days. Built by scripts/make_calendar_seed.py.
+    config:
+      column_types:        # spelled out so BigQuery never has to guess
+        date: date
+        d: string
+        wm_yr_wk: int64
+        weekday: string
+        wday: int64
+        month: int64
+        year: int64
+        event_name_1: string
+        event_type_1: string
+        event_name_2: string
+        event_type_2: string
+        snap_CA: int64
+        snap_TX: int64
+        snap_WI: int64
+    columns:
+      - name: date
+        description: Calendar day. One row per day.
+        data_tests: [unique, not_null]
+      - name: wm_yr_wk
+        description: Walmart week number (weeks run Saturday to Friday).
+        data_tests: [not_null]
+      - name: wday
+        description: Day of the Walmart week, 1 = Saturday ... 7 = Friday.

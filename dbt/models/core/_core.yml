@@ -1,0 +1,132 @@
+version: 2
+
+# Dimensions describe things (stores, items, days). Facts record events and measurements.
+# Dimensions carry an enforced contract: dbt refuses to build them if a column or type changes.
+
+models:
+  - name: dim_store
+    description: One row per store (10 stores in 3 states).
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: store_id
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: state_id
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CA', 'TX', 'WI']
+      - name: state_name
+        data_type: string
+        data_tests: [not_null]
+
+  - name: dim_item
+    description: One row per item, with department and category taken from the item id.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: item_id
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: dept_id
+        data_type: string
+        data_tests: [not_null]
+      - name: cat_id
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['FOODS', 'HOBBIES', 'HOUSEHOLD']
+
+  - name: dim_date
+    description: One row per day with Walmart week, events and SNAP benefit days.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: date_day
+        data_type: date
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: m5_day
+        data_type: string
+      - name: wm_yr_wk
+        data_type: int64
+      - name: weekday
+        data_type: string
+      - name: day_of_wm_week
+        data_type: int64
+      - name: month
+        data_type: int64
+      - name: year
+        data_type: int64
+      - name: is_weekend
+        data_type: bool
+      - name: event_name
+        data_type: string
+      - name: event_type
+        data_type: string
+      - name: has_event
+        data_type: bool
+      - name: is_snap_day_ca
+        data_type: bool
+      - name: is_snap_day_tx
+        data_type: bool
+      - name: is_snap_day_wi
+        data_type: bool
+
+  - name: fct_sales_daily
+    description: Till sales, one row per store, item and business day with a sale.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [business_date, store_id, item_id]
+    columns: &fact_keys
+      - name: business_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_id
+      - name: item_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_item')
+                field: item_id
+
+  - name: fct_onhand_daily
+    description: System on-hand at close, one row per store, item and business day (a daily snapshot fact).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [business_date, store_id, item_id]
+    columns: *fact_keys
+
+  - name: fct_receipts
+    description: Deliveries received, one row per receipt.
+    columns:
+      - name: receipt_id
+        data_tests: [unique, not_null]
+
+  - name: fct_pick_events
+    description: Online pick attempts, one row per pick. is_nil_pick marks an empty shelf.
+    columns:
+      - name: pick_id
+        data_tests: [unique, not_null]
+      - name: item_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_item')
+                field: item_id
