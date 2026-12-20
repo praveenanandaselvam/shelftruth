@@ -21,3 +21,5 @@ sources:
     tables:
       - name: load_audit
         description: One row per feed per arrival day with rows in, quarantined, duplicates and out.
+      - name: dq_results
+        description: One row per model, seed and test in every dbt build Airflow ran (scripts/store_dbt_results.py).

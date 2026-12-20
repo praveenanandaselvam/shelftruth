@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: rpt_store_summary
+    description: Latest day's headline numbers per store (Data Studio, store page).
+    columns:
+      - name: store_id
+        data_tests: [unique, not_null]
+      - name: units_hidden_online
+        description: Units the system claims but ShelfTruth hides from online ordering.
+
+  - name: rpt_pipeline_daily
+    description: Rows in, quarantined, duplicates and out per feed per arrival day (Data Studio, pipeline page).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [arrival_date, feed]
+    columns:
+      - name: balanced
+        description: True when rows in = quarantined + duplicates + rows out.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false     # a boolean, not the text 'true'
+
+  - name: rpt_test_history
+    description: Tests passed, failed and skipped in each dbt build Airflow ran (Data Studio, pipeline page).
+    columns:
+      - name: dbt_invocation_id
+        data_tests: [unique, not_null]
