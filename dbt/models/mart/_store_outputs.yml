@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: rpt_cycle_count_list
+    description: Latest day's items to count first in each store, costliest first.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [store_id, item_id]
+    columns:
+      - name: est_lost_sales_usd
+        description: Expected units missed while silent x last selling price.
+
+  - name: rpt_safe_to_sell
+    description: Latest day's sellable quantity per store and item for online ordering.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [store_id, item_id]
+    columns:
+      - name: sellable_qty
+        description: 0 for items ShelfTruth does not trust, otherwise the system on-hand.

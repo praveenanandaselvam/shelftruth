@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: evaluation
+    description: >
+      The simulator's answer key, loaded only to score the detector. Only the two
+      evaluation reports read it; the detection models never do (see the lineage graph).
+    schema: ops
+    tables:
+      - name: phantom_answer_key
+        description: One row per planted phantom event (store, item, the day the shelf emptied).
+
+models:
+  - name: rpt_threshold_sweep
+    description: Precision and recall on the tune stores for each candidate threshold; is_recommended marks the one to use.
+    columns:
+      - name: threshold
+        data_tests: [unique, not_null]
+      - name: precision
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: rpt_detection_eval
+    description: Detection results at the configured threshold, for tune stores and held-out test stores.
+    columns:
+      - name: store_group
+        data_tests:
+          - unique
+          - accepted_values:
+              arguments:
+                values: ['tune', 'test']
+      - name: recall
+        description: Share of planted phantoms caught (on or after the day they happened).
+      - name: precision
+        description: Share of flagged item-stores that really were phantoms.
+      - name: order_lines_protected
+        description: Failed online order lines after the flag, which hiding the item would have prevented.

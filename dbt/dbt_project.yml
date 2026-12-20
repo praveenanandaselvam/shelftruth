@@ -32,3 +32,7 @@ seeds:
 
 vars:
   lookback_days: 3   # facts rebuild the last 3 business days each run, so files up to 2 days late are caught
+  phantom_score_threshold: 4.5     # tuned: lowest threshold with >= 90% precision on the 5 tune stores (rpt_threshold_sweep)
+  min_precision: 0.9               # tuning rule: the lowest threshold whose precision on tune stores is at least this
+  tune_stores: ['CA_1', 'CA_2', 'TX_1', 'TX_2', 'WI_1']   # thresholds are chosen on these...
+  test_stores: ['CA_3', 'CA_4', 'TX_3', 'WI_2', 'WI_3']   # ...and results are reported on these

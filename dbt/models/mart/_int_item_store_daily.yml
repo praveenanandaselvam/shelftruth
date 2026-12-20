@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_item_store_daily
+    description: One row per store, item and business day, combining on-hand, sales, receipts and picks.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [business_date, store_id, item_id]
+    columns:
+      - name: day_index
+        description: M5 day number (d_1852 -> 1852), so the gap between two days is a subtraction.
+        data_tests: [not_null]
+      - name: not_found_lines
+        description: Online pick lines not found on the shelf (nil-picks and substitutions).
+      - name: not_found_with_stock
+        description: Not-found pick lines while the system still showed enough stock at close that day.

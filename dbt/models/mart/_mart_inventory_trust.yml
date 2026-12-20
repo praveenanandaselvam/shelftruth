@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: mart_inventory_trust
+    description: Daily trust score for every store and item, built from three signals (stuck count, silence, failed picks).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination: [business_date, store_id, item_id]
+    columns:
+      - name: days_silent
+        description: Days the system said "in stock" since the item last sold.
+      - name: lambda_sale_days
+        description: How often the item normally sells, as a daily rate; P(silent for n days) = e^(-lambda x n).
+      - name: nil_picks_since_quiet
+        description: Online picks not found since the last sale, while the system still showed enough stock.
+      - name: phantom_score
+        description: Silence score (up to 4) plus 3 points per failed pick (up to 9).
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: trust_level
+        description: Do not trust = score at or above the threshold; Watch = above half of it.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Trusted', 'Watch', 'Do not trust', 'Out of stock']
