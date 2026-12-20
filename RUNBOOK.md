@@ -6,6 +6,10 @@ Use this when an alert appears in `~/airflow/alerts.log` or a run turns red in A
 
 Each alert line names the problem, the arrival day, the run and the task:
 
+```
+2026-12-20 02:34:40 UTC | FAILED | dbt_build failed for arrival day 2016-05-21 | run=... task=dbt_build try=2
+```
+
 - `WARNING` means a tolerated feed (picks) was late. No action is needed unless it is still missing after 3 days.
 - `FAILED` means a task failed after its retries. Continue below.
 

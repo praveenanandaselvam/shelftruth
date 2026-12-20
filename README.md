@@ -1,6 +1,3 @@
-cat > README.md << 'EOF'
-cd /workspaces/shelftruth
-cat > README.md <<'EOF'
 # ShelfTruth: finding phantom inventory before customers do
 
 **Phantom inventory** is stock the system says is on the shelf when the shelf is empty. It hurts twice: online orders get picked against stock that isn't there (a *nil-pick*), and replenishment trusts the system count, so the item is never reordered. The shelf stays empty until someone happens to count it.
@@ -95,6 +92,17 @@ Why silence is capped: on lumpy demand, items often go quiet simply because nobo
 - SQLite, Airflow's development database, allows one writer at a time and refused a backfill while the scheduler was busy: the reason production Airflow uses PostgreSQL.
 
 ## Repository
+
+```
+scripts/          setup_gcp.sh, slice_m5.py, simulate_feeds.py, load_staging.sh, make_calendar_seed.py,
+                  store_dbt_results.py, cost_experiment.sh, airflow_env.sh, start_airflow.sh, run_day.sh
+spark/            ingest_feeds.py            PySpark ingestion
+sql/              landing and staging checks
+dbt/              models/staging, models/core, models/mart, seeds, tests, macros
+airflow/dags/     shelftruth_daily.py        the daily pipeline
+STANDARDS.md      conventions this project follows
+RUNBOOK.md        what to do when the daily run fails
+```
 
 ## How to run
 
