@@ -6,7 +6,7 @@ Inventory record inaccuracy is well documented in retail research ([DeHoratius a
 
 > **Real Walmart demand, simulated store feeds.** Demand comes from Walmart's public M5 dataset (Kaggle). The store feeds built on top of it are simulated, with problems planted on purpose so every part of the pipeline can be tested and scored. No internal Walmart data, systems or numbers are used, and this is not a description of how Walmart's systems work; it is how I would approach the problem.
 
-**Dashboard:** [Open the dashboard](https://datastudio.google.com/s/iweEfDTF4-M)  ·  **3-minute walkthrough:** VIDEO_LINK
+**Dashboard:** [Open the dashboard](https://datastudio.google.com/s/iweEfDTF4-M)
 
 ## Results
 
